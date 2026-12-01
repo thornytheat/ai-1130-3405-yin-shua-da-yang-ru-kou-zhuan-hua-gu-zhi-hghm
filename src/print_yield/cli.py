@@ -6,7 +6,7 @@ import sys
 from .comparison import compare
 from .documents import SCENARIOS, read_file, read_scenario, read_stream
 from .receipt import verify
-from .workflow import STAGES, WorkflowError, probe, run
+from .workflow import STAGES, WorkflowError, probe, review, run
 
 
 def decision(args):
@@ -20,6 +20,15 @@ def decision(args):
     return run(values, stop_at=args.stop_at, summary=args.summary)
 
 
+def placement_review(args):
+    values = (
+        read_stream(sys.stdin)
+        if args.input == "-"
+        else read_file(Path(args.input))
+    )
+    return review(values, summary=args.summary)
+
+
 def parser():
     cli = ArgumentParser(prog="print_yield", description="印刷打样入口转化估值")
     sub = cli.add_subparsers(dest="command", required=True)
@@ -29,6 +38,9 @@ def parser():
     case.add_argument("--input")
     action.add_argument("--stop-at", choices=STAGES)
     action.add_argument("--summary", action="store_true")
+    change = sub.add_parser("review-placement", help="按到期回填复核已开放入口")
+    change.add_argument("--input", required=True)
+    change.add_argument("--summary", action="store_true")
     review = sub.add_parser("inspect")
     review.add_argument("stage", choices=STAGES)
     review.add_argument("--input", type=Path)
@@ -47,6 +59,8 @@ def main(argv=None):
         match task.command:
             case "price-placement":
                 result = decision(task)
+            case "review-placement":
+                result = placement_review(task)
             case "inspect":
                 result = probe(
                     task.stage, read_file(task.input) if task.input else None

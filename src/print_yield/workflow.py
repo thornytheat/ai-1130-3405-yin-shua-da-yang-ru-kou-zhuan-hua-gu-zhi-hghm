@@ -1,5 +1,10 @@
 from pydantic import JsonValue
 
+from .placement_review import service as placement_review
+from .placement_review.contracts import (
+    OPTIONAL_FIELDS as REVIEW_OPTIONAL_FIELDS,
+    REQUIRED_FIELDS as REVIEW_REQUIRED_FIELDS,
+)
 from .print_impressions import service as print_impressions
 from .proof_clicks import service as proof_clicks
 from .order_probability import service as order_probability
@@ -15,6 +20,7 @@ STAGES = {
     "job_margin": job_margin,
     "placement_order": placement_order,
 }
+REVIEW_FIELDS = set(REVIEW_REQUIRED_FIELDS) | set(REVIEW_OPTIONAL_FIELDS)
 CASE_FIELDS = set(
     [
         "as_of",
@@ -64,6 +70,33 @@ def run(
     receipt = seal(
         values, records, record["data"], completed=stage == "placement_order"
     )
+    return (
+        {key: receipt[key] for key in ("result", "receipt_sha256", "completed")}
+        if summary
+        else receipt
+    )
+
+
+def review(values: dict[str, JsonValue], *, summary: bool = False):
+    missing = sorted(REVIEW_REQUIRED_FIELDS - values.keys())
+    unexpected = sorted(values.keys() - REVIEW_FIELDS)
+    if missing or unexpected:
+        raise WorkflowError(
+            "INVALID_DOCUMENT",
+            fields=[
+                dict(field=k, kind="missing") for k in missing
+            ]
+            + [dict(field=k, kind="unexpected") for k in unexpected],
+        )
+    try:
+        record = placement_review.inspect(values)
+    except ValueError as exc:
+        raise WorkflowError(
+            "STAGE_INPUT_REJECTED",
+            placement_review.STAGE,
+            getattr(exc, "fields", []),
+        ) from exc
+    receipt = seal(values, [record], record["data"], completed=True)
     return (
         {key: receipt[key] for key in ("result", "receipt_sha256", "completed")}
         if summary

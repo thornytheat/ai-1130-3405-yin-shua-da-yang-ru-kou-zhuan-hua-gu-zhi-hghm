@@ -1,0 +1,61 @@
+{
+  "review_on": 22,
+  "current_slot": "matte",
+  "invested_impressions": 50,
+  "impression_budget": 80,
+  "settle_days": 3,
+  "prior": [
+    1,
+    4
+  ],
+  "margin_cents": 800,
+  "waste_cents": 15,
+  "min_gain": 200,
+  "events": [
+    {
+      "id": "P1",
+      "slot": "cream",
+      "day": 9,
+      "seen": 40,
+      "clicked": 10,
+      "paid": 3,
+      "reported_on": 12
+    },
+    {
+      "id": "P2",
+      "slot": "matte",
+      "day": 10,
+      "seen": 50,
+      "clicked": 5,
+      "paid": 1,
+      "reported_on": 13
+    },
+    {
+      "id": "P3",
+      "slot": "cream",
+      "day": 19,
+      "seen": 20,
+      "clicked": 6,
+      "paid": 0,
+      "reported_on": 22
+    },
+    {
+      "id": "P4",
+      "slot": "matte",
+      "day": 21,
+      "seen": 15,
+      "clicked": 2,
+      "paid": 0,
+      "reported_on": 24
+    },
+    {
+      "id": "P5",
+      "slot": "cream",
+      "day": 8,
+      "seen": 10,
+      "clicked": 4,
+      "paid": 2,
+      "reported_on": 30
+    }
+  ]
+}
